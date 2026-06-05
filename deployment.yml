@@ -1,0 +1,30 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: busybox-multitool
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: busybox-multitool
+  template:
+    metadata:
+      labels:
+        app: busybox-multitool
+    spec:
+      containers:
+      - name: busybox
+        image: busybox
+        command: ["/bin/sh", "-c", "while true; do echo Hello >> /output/Hello.txt; sleep 5; done"]
+        volumeMounts:
+        - name: share-vol
+          mountPath: /output
+      - name: multitool
+        image: wbitt/network-multitool
+        volumeMounts:
+        - name: share-vol
+          mountPath: /input
+      volumes:
+      - name: share-vol
+        hostPath:
+          path: /home/mike/git/git-kuber/git-kuber-storage
